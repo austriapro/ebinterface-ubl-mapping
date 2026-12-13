@@ -16,6 +16,8 @@
  */
 package at.austriapro.ebinterface.ubl.from.creditnote;
 
+import com.helger.ebinterface.v42.Ebi42DeliveryType;
+import com.helger.ebinterface.v42.Ebi42PeriodType;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Locale;
@@ -1052,6 +1054,33 @@ public final class CreditNoteToEbInterface42Converter extends AbstractToEbInterf
                                                                     m_aContentLocale,
                                                                     m_aDisplayLocale);
             aEbiListLineItem.setDelivery (aEbiDelivery);
+          }
+        }
+
+        // Service period per line item (BG-26), as for the invoice period on document level
+        final PeriodType aUBLLinePeriod = CollectionHelper.getAtIndex (aUBLLine.getInvoicePeriod (), 0);
+        if (aUBLLinePeriod != null && aUBLLinePeriod.getStartDateValue () != null)
+        {
+          Ebi42DeliveryType aEbiLineDelivery = aEbiListLineItem.getDelivery ();
+          if (aEbiLineDelivery == null)
+          {
+            aEbiLineDelivery = new Ebi42DeliveryType ();
+            aEbiListLineItem.setDelivery (aEbiLineDelivery);
+          }
+          if (aUBLLinePeriod.getEndDateValue () == null)
+          {
+            // It's just a date - prefer the delivery date over the InvoicePeriod/StartDate
+            if (aEbiLineDelivery.getDate () == null)
+              aEbiLineDelivery.setDate (aUBLLinePeriod.getStartDateValue ());
+          }
+          else
+          {
+            // It's a period - has precedence over the date
+            final Ebi42PeriodType aEbiLinePeriod = new Ebi42PeriodType ();
+            aEbiLinePeriod.setFromDate (aUBLLinePeriod.getStartDateValue ());
+            aEbiLinePeriod.setToDate (aUBLLinePeriod.getEndDateValue ());
+            aEbiLineDelivery.setPeriod (aEbiLinePeriod);
+            aEbiLineDelivery.setDate ((XMLOffsetDate) null);
           }
         }
 

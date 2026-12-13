@@ -43,6 +43,9 @@ v6.1.4 - 2026-12-13
 * The conversion from UBL to ebInterface now uses the UBL `BuyerReference` (BT-10) as ebInterface order reference (`InvoiceRecipient/OrderReference/OrderID`), if the UBL contains no `OrderReference/ID`.
   If both are present and differ, the buyer reference is not used and a warning is emitted
 * The conversion from ebInterface 5.0, 6.0 and 6.1 to UBL now maps an ebInterface address identifier with a type to the UBL `Party/EndpointID` with that scheme ID instead of `PostalAddress/ID` - this is the reverse of the mapping from UBL to ebInterface
+* The conversion from UBL to ebInterface now maps the invoice line period (BG-26, `InvoiceLine/InvoicePeriod`) to the delivery of the ebInterface list line item, like the invoice period on document level.
+  The conversion from ebInterface to UBL maps a list line item delivery period back to the invoice line period (all ebInterface versions)
+* The conversion from ebInterface to UBL no longer creates an empty `Delivery/DeliveryLocation` element if the ebInterface delivery contains neither a delivery ID nor an address (all ebInterface versions)
 
 v6.1.3 - 2026-09-25
 * Added a warning to the ebInterface conversion, if a UBL `TaxTotal` element contains a `TaxAmount` but no `TaxSubtotal`, as this value can not be mapped to ebInterface

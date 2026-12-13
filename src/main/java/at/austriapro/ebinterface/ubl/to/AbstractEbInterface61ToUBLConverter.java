@@ -229,7 +229,6 @@ public abstract class AbstractEbInterface61ToUBLConverter extends AbstractEbInte
     final DeliveryType aUBLDelivery = new DeliveryType ();
 
     final LocationType aUBLDeliveryLocation = new LocationType ();
-    aUBLDelivery.setDeliveryLocation (aUBLDeliveryLocation);
 
     if (aEbiDelivery.getDeliveryID () != null)
     {
@@ -250,6 +249,9 @@ public abstract class AbstractEbInterface61ToUBLConverter extends AbstractEbInte
       }
     // BG-15
     aUBLDeliveryLocation.setAddress (convertAddress (aEbiDelivery.getAddress (), aContentLocale));
+    // Only add the location if it has content, as empty elements are not allowed
+    if (aUBLDeliveryLocation.getID () != null || aUBLDeliveryLocation.getAddress () != null)
+      aUBLDelivery.setDeliveryLocation (aUBLDeliveryLocation);
     aUBLDelivery.setDeliveryParty (convertParty (aEbiDelivery.getAddress (),
                                                  aEbiDelivery.getContact (),
                                                  aContentLocale));

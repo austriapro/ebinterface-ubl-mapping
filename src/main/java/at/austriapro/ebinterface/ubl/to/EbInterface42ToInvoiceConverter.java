@@ -120,89 +120,86 @@ public class EbInterface42ToInvoiceConverter extends AbstractEbInterface42ToUBLC
           else
           {
             final Ebi42UniversalBankTransactionType aEbiUBT = aEbiPaymentMethod.getUniversalBankTransaction ();
-            if (aEbiUBT != null)
-            {
-              // TODO universal bank transaction
-              final PaymentMeansType aUBLPaymentMeans = new PaymentMeansType ();
-              // 30 = Credit transfer
-              // 58 = SEPA credit transfer
-              aUBLPaymentMeans.setPaymentMeansCode (PAYMENT_MEANS_CREDIT_TRANSFER);
-              aUBLPaymentMeans.setPaymentChannelCode (PAYMENT_CHANNEL_CODE_IBAN);
-
-              if (aEbiUBT.hasBeneficiaryAccountEntries ())
-              {
-                // First one only
-                final Ebi42AccountType aEbiAccount = aEbiUBT.getBeneficiaryAccountAtIndex (0);
-                final FinancialAccountType aUBLFinancialAccount = new FinancialAccountType ();
-                final BranchType aUBLBranch = new BranchType ();
-                final FinancialInstitutionType aUBLFinancialInstitution = new FinancialInstitutionType ();
-                {
-                  final IDType aUBLFIID = new IDType ();
-                  if (StringHelper.isNotEmpty (aEbiAccount.getBIC ()))
-                  {
-                    aUBLFIID.setValue (aEbiAccount.getBIC ());
-                    aUBLFIID.setSchemeID (SCHEME_BIC);
-                  }
-                  else
-                    if (aEbiAccount.getBankCode () != null)
-                    {
-                      aUBLFIID.setValue (aEbiAccount.getBankCode ().getValue ().toString ());
-                      aUBLFIID.setSchemeID (aEbiAccount.getBankCode ().getBankCodeType ());
-                    }
-                    else
-                      if (StringHelper.isNotEmpty (aEbiAccount.getBankName ()))
-                      {
-                        aUBLFIID.setValue (aEbiAccount.getBankName ());
-                        aUBLFIID.setSchemeID ("name");
-                      }
-                  if (StringHelper.isNotEmpty (aUBLFIID.getValue ()))
-                    aUBLFinancialInstitution.setID (aUBLFIID);
-                }
-                if (aUBLFinancialInstitution.getID () != null)
-                  aUBLBranch.setFinancialInstitution (aUBLFinancialInstitution);
-                {
-                  final IDType aUBLFAID = new IDType ();
-                  if (StringHelper.isNotEmpty (aEbiAccount.getIBAN ()))
-                  {
-                    // Could change payment means to SEPA, but code "58" is
-                    // quite new, so stick with "30"
-                    if (false)
-                      aUBLPaymentMeans.setPaymentMeansCode (PAYMENT_MEANS_SEPA_CREDIT_TRANSFER);
-                    aUBLFAID.setValue (aEbiAccount.getIBAN ());
-                    aUBLFAID.setSchemeID (SCHEME_IBAN);
-                  }
-                  else
-                    if (StringHelper.isNotEmpty (aEbiAccount.getBankAccountNr ()))
-                    {
-                      aUBLFAID.setValue (aEbiAccount.getBankAccountNr ());
-                      aUBLFAID.setSchemeID ("local");
-                    }
-
-                  if (StringHelper.isNotEmpty (aUBLFAID.getValue ()))
-                    aUBLFinancialAccount.setID (aUBLFAID);
-                }
-                aUBLFinancialAccount.setName (aEbiAccount.getBankAccountOwner ());
-                if (aUBLBranch.getFinancialInstitution () != null)
-                  aUBLFinancialAccount.setFinancialInstitutionBranch (aUBLBranch);
-                aUBLPaymentMeans.setPayeeFinancialAccount (aUBLFinancialAccount);
-              }
-
-              // PaymentReference
-              if (aEbiUBT.getPaymentReference () != null)
-              {
-                aUBLPaymentMeans.addPaymentID (new PaymentIDType (aEbiUBT.getPaymentReference ().getValue ()));
-                // Legacy (see #3)
-                aUBLPaymentMeans.setInstructionID (new InstructionIDType (aEbiUBT.getPaymentReference ().getValue ()));
-              }
-
-              if (aEbiPaymentConditions != null && aEbiPaymentConditions.getDueDate () != null)
-                aUBLPaymentMeans.setPaymentDueDate (aEbiPaymentConditions.getDueDate ());
-              if (StringHelper.isNotEmpty (aEbiPaymentMethod.getComment ()))
-                aUBLPaymentMeans.addInstructionNote (new InstructionNoteType (aEbiPaymentMethod.getComment ()));
-              aUBLDoc.addPaymentMeans (aUBLPaymentMeans);
-            }
-            else
+            if (aEbiUBT == null)
               throw new IllegalStateException ("Unsupported payment method present!");
+            // TODO universal bank transaction
+            final PaymentMeansType aUBLPaymentMeans = new PaymentMeansType ();
+            // 30 = Credit transfer
+            // 58 = SEPA credit transfer
+            aUBLPaymentMeans.setPaymentMeansCode (PAYMENT_MEANS_CREDIT_TRANSFER);
+            aUBLPaymentMeans.setPaymentChannelCode (PAYMENT_CHANNEL_CODE_IBAN);
+
+            if (aEbiUBT.hasBeneficiaryAccountEntries ())
+            {
+              // First one only
+              final Ebi42AccountType aEbiAccount = aEbiUBT.getBeneficiaryAccountAtIndex (0);
+              final FinancialAccountType aUBLFinancialAccount = new FinancialAccountType ();
+              final BranchType aUBLBranch = new BranchType ();
+              final FinancialInstitutionType aUBLFinancialInstitution = new FinancialInstitutionType ();
+              {
+                final IDType aUBLFIID = new IDType ();
+                if (StringHelper.isNotEmpty (aEbiAccount.getBIC ()))
+                {
+                  aUBLFIID.setValue (aEbiAccount.getBIC ());
+                  aUBLFIID.setSchemeID (SCHEME_BIC);
+                }
+                else
+                  if (aEbiAccount.getBankCode () != null)
+                  {
+                    aUBLFIID.setValue (aEbiAccount.getBankCode ().getValue ().toString ());
+                    aUBLFIID.setSchemeID (aEbiAccount.getBankCode ().getBankCodeType ());
+                  }
+                  else
+                    if (StringHelper.isNotEmpty (aEbiAccount.getBankName ()))
+                    {
+                      aUBLFIID.setValue (aEbiAccount.getBankName ());
+                      aUBLFIID.setSchemeID ("name");
+                    }
+                if (StringHelper.isNotEmpty (aUBLFIID.getValue ()))
+                  aUBLFinancialInstitution.setID (aUBLFIID);
+              }
+              if (aUBLFinancialInstitution.getID () != null)
+                aUBLBranch.setFinancialInstitution (aUBLFinancialInstitution);
+              {
+                final IDType aUBLFAID = new IDType ();
+                if (StringHelper.isNotEmpty (aEbiAccount.getIBAN ()))
+                {
+                  // Could change payment means to SEPA, but code "58" is
+                  // quite new, so stick with "30"
+                  if (false)
+                    aUBLPaymentMeans.setPaymentMeansCode (PAYMENT_MEANS_SEPA_CREDIT_TRANSFER);
+                  aUBLFAID.setValue (aEbiAccount.getIBAN ());
+                  aUBLFAID.setSchemeID (SCHEME_IBAN);
+                }
+                else
+                  if (StringHelper.isNotEmpty (aEbiAccount.getBankAccountNr ()))
+                  {
+                    aUBLFAID.setValue (aEbiAccount.getBankAccountNr ());
+                    aUBLFAID.setSchemeID ("local");
+                  }
+
+                if (StringHelper.isNotEmpty (aUBLFAID.getValue ()))
+                  aUBLFinancialAccount.setID (aUBLFAID);
+              }
+              aUBLFinancialAccount.setName (aEbiAccount.getBankAccountOwner ());
+              if (aUBLBranch.getFinancialInstitution () != null)
+                aUBLFinancialAccount.setFinancialInstitutionBranch (aUBLBranch);
+              aUBLPaymentMeans.setPayeeFinancialAccount (aUBLFinancialAccount);
+            }
+
+            // PaymentReference
+            if (aEbiUBT.getPaymentReference () != null)
+            {
+              aUBLPaymentMeans.addPaymentID (new PaymentIDType (aEbiUBT.getPaymentReference ().getValue ()));
+              // Legacy (see #3)
+              aUBLPaymentMeans.setInstructionID (new InstructionIDType (aEbiUBT.getPaymentReference ().getValue ()));
+            }
+
+            if (aEbiPaymentConditions != null && aEbiPaymentConditions.getDueDate () != null)
+              aUBLPaymentMeans.setPaymentDueDate (aEbiPaymentConditions.getDueDate ());
+            if (StringHelper.isNotEmpty (aEbiPaymentMethod.getComment ()))
+              aUBLPaymentMeans.addInstructionNote (new InstructionNoteType (aEbiPaymentMethod.getComment ()));
+            aUBLDoc.addPaymentMeans (aUBLPaymentMeans);
           }
         }
       }
@@ -516,7 +513,19 @@ public class EbInterface42ToInvoiceConverter extends AbstractEbInterface42ToUBLC
         aUBLLine.setPrice (aUBLPrice);
 
         if (aEbiItem.getDelivery () != null)
+        {
           aUBLLine.addDelivery (convertDelivery (aEbiItem.getDelivery (), m_aContentLocale));
+
+          // The delivery period is also the service period of the line (BG-26), as on document
+          // level
+          if (aEbiItem.getDelivery ().getPeriod () != null)
+          {
+            final PeriodType aUBLLinePeriod = new PeriodType ();
+            aUBLLinePeriod.setStartDate (aEbiItem.getDelivery ().getPeriod ().getFromDate ());
+            aUBLLinePeriod.setEndDate (aEbiItem.getDelivery ().getPeriod ().getToDate ());
+            aUBLLine.addInvoicePeriod (aUBLLinePeriod);
+          }
+        }
 
         {
           final ItemType aUBLItem = new ItemType ();
@@ -560,11 +569,9 @@ public class EbInterface42ToInvoiceConverter extends AbstractEbInterface42ToUBLC
               final Object aValue = aEbiRS.getValue ();
               final AllowanceChargeType aUBLAC = new AllowanceChargeType ();
 
-              if (aValue instanceof Ebi42OtherVATableTaxBaseType)
+              if (aValue instanceof final Ebi42OtherVATableTaxBaseType aEbiRSValue)
               {
                 // Other VAT-able tax
-                final Ebi42OtherVATableTaxBaseType aEbiRSValue = (Ebi42OtherVATableTaxBaseType) aValue;
-
                 aUBLAC.setChargeIndicator (true);
                 aUBLAC.setBaseAmount (aEbiRSValue.getBaseAmount ()).setCurrencyID (sCurrency);
                 if (aEbiRSValue.getPercentage () != null)
@@ -575,16 +582,16 @@ public class EbInterface42ToInvoiceConverter extends AbstractEbInterface42ToUBLC
                   if (aUBLAC.getMultiplierFactorNumeric () == null)
                   {
                     aUBLAC.setMultiplierFactorNumeric (BigHelper.isEQ0 (aEbiRSValue.getBaseAmount ()) ? BigDecimal.ZERO
-                                                                                                       : aEbiRSValue.getAmount ()
-                                                                                                                    .divide (aEbiRSValue.getBaseAmount (),
-                                                                                                                             SCALE_PRICE4,
-                                                                                                                             ROUNDING_MODE));
+                                                                                                      : aEbiRSValue.getAmount ()
+                                                                                                                   .divide (aEbiRSValue.getBaseAmount (),
+                                                                                                                            SCALE_PRICE4,
+                                                                                                                            ROUNDING_MODE));
                   }
                 }
                 else
                   if (aEbiRSValue.getPercentage () != null)
                     aUBLAC.setAmount (BigHelper.getPercentValue (aEbiRSValue.getBaseAmount (),
-                                                                  aEbiRSValue.getPercentage ()))
+                                                                 aEbiRSValue.getPercentage ()))
                           .setCurrencyID (sCurrency);
                 if (StringHelper.isNotEmpty (aEbiRSValue.getTaxID ()))
                   aUBLAC.setAllowanceChargeReasonCode (aEbiRSValue.getTaxID ());
@@ -607,16 +614,16 @@ public class EbInterface42ToInvoiceConverter extends AbstractEbInterface42ToUBLC
                   if (aUBLAC.getMultiplierFactorNumeric () == null)
                   {
                     aUBLAC.setMultiplierFactorNumeric (BigHelper.isEQ0 (aEbiRSValue.getBaseAmount ()) ? BigDecimal.ZERO
-                                                                                                       : aEbiRSValue.getAmount ()
-                                                                                                                    .divide (aEbiRSValue.getBaseAmount (),
-                                                                                                                             SCALE_PRICE4,
-                                                                                                                             ROUNDING_MODE));
+                                                                                                      : aEbiRSValue.getAmount ()
+                                                                                                                   .divide (aEbiRSValue.getBaseAmount (),
+                                                                                                                            SCALE_PRICE4,
+                                                                                                                            ROUNDING_MODE));
                   }
                 }
                 else
                   if (aEbiRSValue.getPercentage () != null)
                     aUBLAC.setAmount (BigHelper.getPercentValue (aEbiRSValue.getBaseAmount (),
-                                                                  aEbiRSValue.getPercentage ()))
+                                                                 aEbiRSValue.getPercentage ()))
                           .setCurrencyID (sCurrency);
                 if (StringHelper.isNotEmpty (aEbiRSValue.getComment ()))
                   aUBLAC.addAllowanceChargeReason (new AllowanceChargeReasonType (aEbiRSValue.getComment ()));
@@ -790,11 +797,9 @@ public class EbInterface42ToInvoiceConverter extends AbstractEbInterface42ToUBLC
         final Object aValue = aEbiRS.getValue ();
         final AllowanceChargeType aUBLAC = new AllowanceChargeType ();
         BigDecimal aAmount = null;
-        if (aValue instanceof Ebi42OtherVATableTaxType)
+        if (aValue instanceof final Ebi42OtherVATableTaxType aEbiRSValue)
         {
           // Other VAT-able tax
-          final Ebi42OtherVATableTaxType aEbiRSValue = (Ebi42OtherVATableTaxType) aValue;
-
           aUBLAC.setChargeIndicator (true);
           aUBLAC.setBaseAmount (aEbiRSValue.getBaseAmount ()).setCurrencyID (sCurrency);
           if (aEbiRSValue.getPercentage () != null)

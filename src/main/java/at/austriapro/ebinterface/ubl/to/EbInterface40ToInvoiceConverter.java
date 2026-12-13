@@ -79,10 +79,9 @@ public class EbInterface40ToInvoiceConverter extends AbstractEbInterface40ToUBLC
           aUBLDoc.addPaymentMeans (aUBLPaymentMeans);
         }
         else
-          if (aEbiPaymentMethod instanceof Ebi40UniversalBankTransactionType)
+          if (aEbiPaymentMethod instanceof final Ebi40UniversalBankTransactionType aEbiUBT)
           {
             // TODO universal bank transaction
-            final Ebi40UniversalBankTransactionType aEbiUBT = (Ebi40UniversalBankTransactionType) aEbiPaymentMethod;
             final PaymentMeansType aUBLPaymentMeans = new PaymentMeansType ();
             // 30 = Credit transfer
             // 58 = SEPA credit transfer
@@ -413,7 +412,19 @@ public class EbInterface40ToInvoiceConverter extends AbstractEbInterface40ToUBLC
         aUBLLine.setPrice (aUBLPrice);
 
         if (aEbiItem.getDelivery () != null)
+        {
           aUBLLine.addDelivery (convertDelivery (aEbiItem.getDelivery (), m_aContentLocale));
+
+          // The delivery period is also the service period of the line (BG-26), as on document
+          // level
+          if (aEbiItem.getDelivery ().getPeriod () != null)
+          {
+            final PeriodType aUBLLinePeriod = new PeriodType ();
+            aUBLLinePeriod.setStartDate (aEbiItem.getDelivery ().getPeriod ().getFromDate ());
+            aUBLLinePeriod.setEndDate (aEbiItem.getDelivery ().getPeriod ().getToDate ());
+            aUBLLine.addInvoicePeriod (aUBLLinePeriod);
+          }
+        }
 
         {
           final ItemType aUBLItem = new ItemType ();
@@ -454,17 +465,16 @@ public class EbInterface40ToInvoiceConverter extends AbstractEbInterface40ToUBLC
                 if (aUBLAC.getMultiplierFactorNumeric () == null)
                 {
                   aUBLAC.setMultiplierFactorNumeric (BigHelper.isEQ0 (aEbiRSValue.getBaseAmount ()) ? BigDecimal.ZERO
-                                                                                                     : aEbiRSValue.getAmount ()
-                                                                                                                  .divide (aEbiRSValue.getBaseAmount (),
-                                                                                                                           SCALE_PRICE4,
-                                                                                                                           ROUNDING_MODE));
+                                                                                                    : aEbiRSValue.getAmount ()
+                                                                                                                 .divide (aEbiRSValue.getBaseAmount (),
+                                                                                                                          SCALE_PRICE4,
+                                                                                                                          ROUNDING_MODE));
                 }
               }
               else
                 if (aEbiRSValue.getPercentage () != null)
                   aUBLAC.setAmount (BigHelper.getPercentValue (aEbiRSValue.getBaseAmount (),
-                                                                aEbiRSValue.getPercentage ()))
-                        .setCurrencyID (sCurrency);
+                                                               aEbiRSValue.getPercentage ())).setCurrencyID (sCurrency);
 
               if (aUBLAC.getAmount () != null)
                 aUBLLine.addAllowanceCharge (aUBLAC);
@@ -483,17 +493,16 @@ public class EbInterface40ToInvoiceConverter extends AbstractEbInterface40ToUBLC
                 if (aUBLAC.getMultiplierFactorNumeric () == null)
                 {
                   aUBLAC.setMultiplierFactorNumeric (BigHelper.isEQ0 (aEbiRSValue.getBaseAmount ()) ? BigDecimal.ZERO
-                                                                                                     : aEbiRSValue.getAmount ()
-                                                                                                                  .divide (aEbiRSValue.getBaseAmount (),
-                                                                                                                           SCALE_PRICE4,
-                                                                                                                           ROUNDING_MODE));
+                                                                                                    : aEbiRSValue.getAmount ()
+                                                                                                                 .divide (aEbiRSValue.getBaseAmount (),
+                                                                                                                          SCALE_PRICE4,
+                                                                                                                          ROUNDING_MODE));
                 }
               }
               else
                 if (aEbiRSValue.getPercentage () != null)
                   aUBLAC.setAmount (BigHelper.getPercentValue (aEbiRSValue.getBaseAmount (),
-                                                                aEbiRSValue.getPercentage ()))
-                        .setCurrencyID (sCurrency);
+                                                               aEbiRSValue.getPercentage ())).setCurrencyID (sCurrency);
 
               if (aUBLAC.getAmount () != null)
                 aUBLLine.addAllowanceCharge (aUBLAC);

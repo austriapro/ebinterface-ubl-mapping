@@ -22,6 +22,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
+import java.time.LocalDate;
 import java.util.Locale;
 
 import org.jspecify.annotations.NonNull;
@@ -40,6 +41,7 @@ import com.helger.diagnostics.error.list.ErrorList;
 import com.helger.diagnostics.error.list.IErrorList;
 import com.helger.ebinterface.EbInterface61Marshaller;
 import com.helger.ebinterface.v61.Ebi61InvoiceType;
+import com.helger.ebinterface.v61.Ebi61ListLineItemType;
 import com.helger.ebinterface.v61.Ebi61TaxItemType;
 import com.helger.io.file.FileOperations;
 import com.helger.io.file.FileSystemIterator;
@@ -52,6 +54,7 @@ import com.helger.ubl21.UBL21Marshaller;
 import at.austriapro.ebinterface.ubl.from.MockEbi61Marshaller;
 import at.austriapro.ebinterface.ubl.from.ToEbinterfaceSettings;
 import at.austriapro.ebinterface.ubl.to.EbInterface61ToInvoiceConverter;
+import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.InvoiceLineType;
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.OrderReferenceType;
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.PartyType;
 import oasis.names.specification.ubl.schema.xsd.invoice_21.InvoiceType;
@@ -276,5 +279,41 @@ public final class InvoiceToEbInterface61ConverterTest
     assertNotNull (aEbiDoc3);
     assertEquals ("OR-1", aEbiDoc3.getInvoiceRecipient ().getOrderReference ().getOrderID ());
     assertTrue (aErrorList.toString (), aErrorList.hasEntryForField ("BuyerReference"));
+  }
+
+  @Test
+  public void testLineInvoicePeriod ()
+  {
+    // XRechnung test file with an InvoicePeriod (BG-26) on the first line only
+    final InvoiceType aUBLDoc = UBL21Marshaller.invoice ().read (new File (PATH_UBL + "xrechnung/01.01a-INVOICE_ubl.xml"));
+    assertNotNull (aUBLDoc);
+
+    final ErrorList aErrorList = new ErrorList ();
+    final Ebi61InvoiceType aEbiDoc = new InvoiceToEbInterface61Converter (Locale.GERMANY,
+                                                                          Locale.GERMANY,
+                                                                          new ToEbinterfaceSettings ()).convertToEbInterface (aUBLDoc,
+                                                                                                                              aErrorList);
+    assertNotNull (aEbiDoc);
+    assertTrue (aErrorList.toString (), aErrorList.containsNoError ());
+
+    // The line period becomes the delivery period of the line
+    final Ebi61ListLineItemType aEbiLine1 = aEbiDoc.getDetails ().getItemListAtIndex (0).getListLineItemAtIndex (0);
+    assertNotNull (aEbiLine1.getDelivery ());
+    assertNull (aEbiLine1.getDelivery ().getDate ());
+    assertEquals (LocalDate.of (2016, 1, 1), aEbiLine1.getDelivery ().getPeriod ().getFromDateLocal ());
+    assertEquals (LocalDate.of (2016, 12, 31), aEbiLine1.getDelivery ().getPeriod ().getToDateLocal ());
+    assertNull (aEbiDoc.getDetails ().getItemListAtIndex (0).getListLineItemAtIndex (1).getDelivery ());
+
+    // Back to UBL - the delivery period of the line is the line period again
+    final InvoiceType aUBLDoc2 = new EbInterface61ToInvoiceConverter (Locale.GERMANY, Locale.GERMANY).convertInvoice (aEbiDoc);
+    assertNotNull (aUBLDoc2);
+    final IErrorList aUBLErrors = UBL21Marshaller.invoice ().validate (aUBLDoc2);
+    assertTrue (aUBLErrors.getAllErrors ().toString (), aUBLErrors.containsNoError ());
+
+    final InvoiceLineType aUBLLine1 = aUBLDoc2.getInvoiceLineAtIndex (0);
+    assertEquals (1, aUBLLine1.getInvoicePeriodCount ());
+    assertEquals (LocalDate.of (2016, 1, 1), aUBLLine1.getInvoicePeriodAtIndex (0).getStartDateValueLocal ());
+    assertEquals (LocalDate.of (2016, 12, 31), aUBLLine1.getInvoicePeriodAtIndex (0).getEndDateValueLocal ());
+    assertEquals (0, aUBLDoc2.getInvoiceLineAtIndex (1).getInvoicePeriodCount ());
   }
 }
