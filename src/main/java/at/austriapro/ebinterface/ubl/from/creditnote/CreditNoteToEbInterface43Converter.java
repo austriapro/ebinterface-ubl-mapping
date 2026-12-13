@@ -420,6 +420,22 @@ public final class CreditNoteToEbInterface43Converter extends AbstractToEbInterf
         sUBLOrderReferenceID = StringHelper.trim (aUBLOrderReference.getIDValue ());
       }
 
+      // Fall back to the buyer reference (BT-10), because ebInterface has no own element for it
+      final String sUBLBuyerReference = StringHelper.trim (aUBLDoc.getBuyerReferenceValue ());
+      if (StringHelper.isNotEmpty (sUBLBuyerReference))
+      {
+        if (StringHelper.isEmpty (sUBLOrderReferenceID))
+          sUBLOrderReferenceID = sUBLBuyerReference;
+        else
+          if (!sUBLBuyerReference.equals (sUBLOrderReferenceID))
+            aTransformationErrorList.add (SingleError.builderWarn ()
+                                                     .errorFieldName ("BuyerReference")
+                                                     .errorText (EText.BUYER_REFERENCE_NOT_MAPPED.getDisplayTextWithArgs (m_aDisplayLocale,
+                                                                                                                          sUBLBuyerReference,
+                                                                                                                          sUBLOrderReferenceID))
+                                                     .build ());
+      }
+
       if (StringHelper.isEmpty (sUBLOrderReferenceID))
       {
         if (m_aSettings.isOrderReferenceIDMandatory ())

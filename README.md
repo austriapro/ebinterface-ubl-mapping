@@ -15,7 +15,8 @@ The reason why this project is not in the [ebinterface-mappings](https://github.
 
 # Building
 
-To build the project you need at least Java 17 (or newer) and Apache Maven 3.x. Build is quite easy: call `mvn clean install` in this directory and the final result will be in the `target` directory.
+To build the project you need at least Java 17 (or newer) and Apache Maven 3.x.
+Build is quite easy: call `mvn clean install` in this directory and the final result will be in the `target` directory.
 Additionally Eclipse project files for the latest Eclipse version are contained.
 
 * Versions prior to v6 use Java 11 as the baseline.
@@ -37,8 +38,11 @@ Note: prior to v4.5.0 the Maven group ID was `com.helger`.
 
 # News and noteworthy
 
-v6.1.4 - work in progress
+v6.1.4 - 2026-12-13
 * Fixed the conversion from ebInterface to UBL creating an empty `PaymentDueDate` element in `PaymentMeans` and `PaymentTerms` if the ebInterface `PaymentConditions` contain no `DueDate`, which made the UBL invalid (all ebInterface versions)
+* The conversion from UBL to ebInterface now uses the UBL `BuyerReference` (BT-10) as ebInterface order reference (`InvoiceRecipient/OrderReference/OrderID`), if the UBL contains no `OrderReference/ID`.
+  If both are present and differ, the buyer reference is not used and a warning is emitted
+* The conversion from ebInterface 5.0, 6.0 and 6.1 to UBL now maps an ebInterface address identifier with a type to the UBL `Party/EndpointID` with that scheme ID instead of `PostalAddress/ID` - this is the reverse of the mapping from UBL to ebInterface
 
 v6.1.3 - 2026-09-25
 * Added a warning to the ebInterface conversion, if a UBL `TaxTotal` element contains a `TaxAmount` but no `TaxSubtotal`, as this value can not be mapped to ebInterface
@@ -111,7 +115,8 @@ v5.2.1 - 2024-04-15
 * Fixed the SEPA Direct Debit mapping from UBL to ebInterface
 * Fixed the SEPA Direct Debit mapping from ebInterface to UBL
 * Removed the `schemeID` and `schemeAgency` attributes from `TaxScheme` and `TaxCategory`
-* Fixed payment reference mapping (`PaymentID` preferred over `InstructionID`). See [#3](https://github.com/austriapro/ebinterface-ubl-mapping/issues/3)
+* Fixed payment reference mapping (`PaymentID` preferred over `InstructionID`).
+  See [#3](https://github.com/austriapro/ebinterface-ubl-mapping/issues/3)
 
 v5.2.0 - 2024-04-02
 * Ensured Java 21 compatibility
@@ -160,7 +165,8 @@ v4.6.3 - 2020-10-28
 * Fixed the application of the "EnforcedSupplierEmailAddress" when converting to ebInterface 5.0 and 6.0
 
 v4.6.2 - 2020-10-13
-* Heavily extended the allowed UBL Invoice type codes. Allowed values are now: `80`, `82`, `84`, `130`, `202`, `203`, `204`, `211`, `295`, `325`, `326`, `380`, `383`, `384`, `385`, `386`, `387`, `388`, `389`, `390`, `393`, `394`, `395`, `456`, `457`, `527`, `575`, `623`, `633`, `751`, `780`, `935`
+* Heavily extended the allowed UBL Invoice type codes.
+  Allowed values are now: `80`, `82`, `84`, `130`, `202`, `203`, `204`, `211`, `295`, `325`, `326`, `380`, `383`, `384`, `385`, `386`, `387`, `388`, `389`, `390`, `393`, `394`, `395`, `456`, `457`, `527`, `575`, `623`, `633`, `751`, `780`, `935`
 * Added support for UBLVersionID `2.3`
 
 v4.6.1 - 2020-09-17

@@ -37,6 +37,7 @@ import com.helger.collection.commons.ICommonsList;
 import com.helger.collection.commons.ICommonsSet;
 import com.helger.diagnostics.error.level.EErrorLevel;
 import com.helger.diagnostics.error.list.ErrorList;
+import com.helger.diagnostics.error.list.IErrorList;
 import com.helger.ebinterface.EbInterface61Marshaller;
 import com.helger.ebinterface.v61.Ebi61InvoiceType;
 import com.helger.ebinterface.v61.Ebi61TaxItemType;
@@ -51,6 +52,8 @@ import com.helger.ubl21.UBL21Marshaller;
 import at.austriapro.ebinterface.ubl.from.MockEbi61Marshaller;
 import at.austriapro.ebinterface.ubl.from.ToEbinterfaceSettings;
 import at.austriapro.ebinterface.ubl.to.EbInterface61ToInvoiceConverter;
+import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.OrderReferenceType;
+import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.PartyType;
 import oasis.names.specification.ubl.schema.xsd.invoice_21.InvoiceType;
 
 /**
@@ -222,5 +225,56 @@ public final class InvoiceToEbInterface61ConverterTest
                                                  "10% reduzierter Steuersatz",
                                                  "Abgabe - nicht steuerbar",
                                                  COMMENT_EXEMPT), _getTaxItemComments (aEbiDoc2));
+  }
+
+  @Test
+  public void testBuyerReferenceAndEndpointID ()
+  {
+    // XRechnung test file with a BuyerReference (BT-10) but without OrderReference
+    final InvoiceType aUBLDoc = UBL21Marshaller.invoice ().read (new File (PATH_UBL + "xrechnung/01.01a-INVOICE_ubl.xml"));
+    assertNotNull (aUBLDoc);
+    assertNull (aUBLDoc.getOrderReference ());
+
+    final InvoiceToEbInterface61Converter aToEbi = new InvoiceToEbInterface61Converter (Locale.GERMANY,
+                                                                                        Locale.GERMANY,
+                                                                                        new ToEbinterfaceSettings ());
+    ErrorList aErrorList = new ErrorList ();
+    final Ebi61InvoiceType aEbiDoc = aToEbi.convertToEbInterface (aUBLDoc, aErrorList);
+    assertNotNull (aEbiDoc);
+    assertTrue (aErrorList.toString (), aErrorList.containsNoError ());
+
+    // The buyer reference is used as order reference
+    assertEquals ("04011000-12345-03", aEbiDoc.getInvoiceRecipient ().getOrderReference ().getOrderID ());
+    // The EndpointID is kept as address identifier
+    assertEquals ("EM", aEbiDoc.getBiller ().getAddress ().getAddressIdentifierAtIndex (0).getAddressIdentifierType ());
+    assertEquals ("seller@email.de", aEbiDoc.getBiller ().getAddress ().getAddressIdentifierAtIndex (0).getValue ());
+
+    // Back to UBL - the address identifiers become the EndpointIDs again
+    final InvoiceType aUBLDoc2 = new EbInterface61ToInvoiceConverter (Locale.GERMANY, Locale.GERMANY).convertInvoice (aEbiDoc);
+    assertNotNull (aUBLDoc2);
+    final IErrorList aUBLErrors = UBL21Marshaller.invoice ().validate (aUBLDoc2);
+    assertTrue (aUBLErrors.getAllErrors ().toString (), aUBLErrors.containsNoError ());
+
+    final PartyType aSeller = aUBLDoc2.getAccountingSupplierParty ().getParty ();
+    assertEquals ("seller@email.de", aSeller.getEndpointIDValue ());
+    assertEquals ("EM", aSeller.getEndpointID ().getSchemeID ());
+    assertNull (aSeller.getPostalAddress ().getID ());
+
+    final PartyType aBuyer = aUBLDoc2.getAccountingCustomerParty ().getParty ();
+    assertEquals ("buyer@info.de", aBuyer.getEndpointIDValue ());
+    assertEquals ("EM", aBuyer.getEndpointID ().getSchemeID ());
+    assertNull (aBuyer.getPostalAddress ().getID ());
+
+    assertEquals ("04011000-12345-03", aUBLDoc2.getOrderReference ().getIDValue ());
+
+    // An existing order reference has precedence over the buyer reference
+    final OrderReferenceType aUBLOrderReference = new OrderReferenceType ();
+    aUBLOrderReference.setID ("OR-1");
+    aUBLDoc.setOrderReference (aUBLOrderReference);
+    aErrorList = new ErrorList ();
+    final Ebi61InvoiceType aEbiDoc3 = aToEbi.convertToEbInterface (aUBLDoc, aErrorList);
+    assertNotNull (aEbiDoc3);
+    assertEquals ("OR-1", aEbiDoc3.getInvoiceRecipient ().getOrderReference ().getOrderID ());
+    assertTrue (aErrorList.toString (), aErrorList.hasEntryForField ("BuyerReference"));
   }
 }

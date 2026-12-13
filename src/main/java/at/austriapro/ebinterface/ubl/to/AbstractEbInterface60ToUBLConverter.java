@@ -45,6 +45,7 @@ import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.Par
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.PartyType;
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.PeriodType;
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.PersonType;
+import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.EndpointIDType;
 import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.IDType;
 import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.SpecialTermsType;
 
@@ -161,7 +162,19 @@ public abstract class AbstractEbInterface60ToUBLConverter extends AbstractEbInte
         ret.addPartyName (aUBLPartyName);
       }
 
-      ret.setPostalAddress (convertAddress (aEbiAddress, aContentLocale));
+      final AddressType aUBLAddress = convertAddress (aEbiAddress, aContentLocale);
+      // An address identifier with a type is the electronic address of the party (BT-34, BT-49),
+      // which is the reverse of the mapping from UBL Party/EndpointID to ebInterface. Therefore it
+      // is not part of the postal address. Without a type, it can't be an EndpointID.
+      if (aUBLAddress.getID () != null && StringHelper.isNotEmpty (aUBLAddress.getID ().getSchemeID ()))
+      {
+        final EndpointIDType aUBLEndpointID = new EndpointIDType ();
+        aUBLEndpointID.setValue (aUBLAddress.getIDValue ());
+        aUBLEndpointID.setSchemeID (aUBLAddress.getID ().getSchemeID ());
+        ret.setEndpointID (aUBLEndpointID);
+        aUBLAddress.setID ((IDType) null);
+      }
+      ret.setPostalAddress (aUBLAddress);
 
       aEmails.addAll (aEbiAddress.getEmail ());
       aPhones.addAll (aEbiAddress.getPhone ());

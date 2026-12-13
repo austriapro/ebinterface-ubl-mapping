@@ -128,6 +128,8 @@ public abstract class AbstractToEbInterfaceConverter extends AbstractEbInterface
                                               "The order reference is missing and therefore the order position number cannot be used."),
     ORDER_REFERENCE_TOO_LONG ("Die Auftragsreferenz ''{0}'' ist zu lang und wurde nach {1} Zeichen abgeschnitten.",
                               "Order reference value ''{0}'' is too long and was cut to {1} characters."),
+    BUYER_REFERENCE_NOT_MAPPED ("Die Käuferreferenz ''{0}'' wurde nicht übernommen, weil die Auftragsreferenz ''{1}'' bereits vorhanden ist.",
+                                "The buyer reference ''{0}'' was not used, because the order reference ''{1}'' is already present."),
     UNSUPPORTED_TAX_SCHEME_ID ("Die Steuerschema ID ''{0}'' ist ungültig.", "The tax scheme ID ''{0}'' is invalid."),
     TAX_PERCENT_MISSING ("Es konnte kein Steuersatz für diese Steuerkategorie ermittelt werden.",
                          "No tax percentage could be determined for this tax category."),
