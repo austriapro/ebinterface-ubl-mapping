@@ -78,7 +78,7 @@ public class EbInterface42ToInvoiceConverter extends AbstractEbInterface42ToUBLC
           // Direct debit (49)
           final PaymentMeansType aUBLPaymentMeans = new PaymentMeansType ();
           aUBLPaymentMeans.setPaymentMeansCode (PAYMENT_MEANS_DIRECT_DEBIT);
-          if (aEbiPaymentConditions != null)
+          if (aEbiPaymentConditions != null && aEbiPaymentConditions.getDueDate () != null)
             aUBLPaymentMeans.setPaymentDueDate (aEbiPaymentConditions.getDueDate ());
           if (StringHelper.isNotEmpty (aEbiPaymentMethod.getComment ()))
             aUBLPaymentMeans.addInstructionNote (new InstructionNoteType (aEbiPaymentMethod.getComment ()));
@@ -111,7 +111,7 @@ public class EbInterface42ToInvoiceConverter extends AbstractEbInterface42ToUBLC
             aPartyID.setID (aPartyIDID);
             aUBLDoc.getAccountingSupplierParty ().getParty ().addPartyIdentification (aPartyID);
 
-            if (aEbiPaymentConditions != null)
+            if (aEbiPaymentConditions != null && aEbiPaymentConditions.getDueDate () != null)
               aUBLPaymentMeans.setPaymentDueDate (aEbiPaymentConditions.getDueDate ());
             if (StringHelper.isNotEmpty (aEbiPaymentMethod.getComment ()))
               aUBLPaymentMeans.addInstructionNote (new InstructionNoteType (aEbiPaymentMethod.getComment ()));
@@ -195,7 +195,7 @@ public class EbInterface42ToInvoiceConverter extends AbstractEbInterface42ToUBLC
                 aUBLPaymentMeans.setInstructionID (new InstructionIDType (aEbiUBT.getPaymentReference ().getValue ()));
               }
 
-              if (aEbiPaymentConditions != null)
+              if (aEbiPaymentConditions != null && aEbiPaymentConditions.getDueDate () != null)
                 aUBLPaymentMeans.setPaymentDueDate (aEbiPaymentConditions.getDueDate ());
               if (StringHelper.isNotEmpty (aEbiPaymentMethod.getComment ()))
                 aUBLPaymentMeans.addInstructionNote (new InstructionNoteType (aEbiPaymentMethod.getComment ()));
@@ -214,7 +214,8 @@ public class EbInterface42ToInvoiceConverter extends AbstractEbInterface42ToUBLC
       // For the due date
       {
         final PaymentTermsType aUBLPaymentTerms = new PaymentTermsType ();
-        aUBLPaymentTerms.setPaymentDueDate (aEbiPaymentConditions.getDueDate ());
+        if (aEbiPaymentConditions.getDueDate () != null)
+          aUBLPaymentTerms.setPaymentDueDate (aEbiPaymentConditions.getDueDate ());
 
         if (aEbiPaymentConditions.getMinimumPayment () != null)
         {

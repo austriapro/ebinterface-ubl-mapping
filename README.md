@@ -37,6 +37,9 @@ Note: prior to v4.5.0 the Maven group ID was `com.helger`.
 
 # News and noteworthy
 
+v6.1.4 - work in progress
+* Fixed the conversion from ebInterface to UBL creating an empty `PaymentDueDate` element in `PaymentMeans` and `PaymentTerms` if the ebInterface `PaymentConditions` contain no `DueDate`, which made the UBL invalid (all ebInterface versions)
+
 v6.1.3 - 2026-09-25
 * Added a warning to the ebInterface conversion, if a UBL `TaxTotal` element contains a `TaxAmount` but no `TaxSubtotal`, as this value can not be mapped to ebInterface
 * Mapping the ebInterface VAT breakdown `Comment` to UBL `TaxExemptionReason` (BT-120) for ebInterface 5.0, 6.0 and 6.1

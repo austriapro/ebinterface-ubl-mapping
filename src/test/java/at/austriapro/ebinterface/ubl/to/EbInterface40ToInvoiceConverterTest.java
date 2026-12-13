@@ -29,6 +29,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.helger.diagnostics.error.list.ErrorList;
+import com.helger.diagnostics.error.list.IErrorList;
 import com.helger.ebinterface.EbInterface40Marshaller;
 import com.helger.ebinterface.v40.Ebi40InvoiceType;
 import com.helger.io.file.FileOperations;
@@ -80,6 +81,10 @@ public final class EbInterface40ToInvoiceConverterTest
       // To UBL
       final InvoiceType aInvoice = aToUBL.convertInvoice (aEbi);
       assertNotNull (aInvoice);
+
+      // The created UBL must be valid
+      final IErrorList aUBLErrors = UBL21Marshaller.invoice ().validate (aInvoice);
+      assertTrue (aFile.getName () + ": " + aUBLErrors.getAllErrors ().toString (), aUBLErrors.containsNoError ());
 
       final String sUBL = aUBLWriter.getAsString (aInvoice);
       assertNotNull (sUBL);

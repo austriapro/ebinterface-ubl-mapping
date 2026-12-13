@@ -102,7 +102,7 @@ public class EbInterface50ToInvoiceConverter extends AbstractEbInterface50ToUBLC
             aPartyID.setID (aPartyIDID);
             aUBLDoc.getAccountingSupplierParty ().getParty ().addPartyIdentification (aPartyID);
 
-            if (aEbiPaymentConditions != null)
+            if (aEbiPaymentConditions != null && aEbiPaymentConditions.getDueDate () != null)
               aUBLPaymentMeans.setPaymentDueDate (aEbiPaymentConditions.getDueDate ());
             if (StringHelper.isNotEmpty (aEbiPaymentMethod.getComment ()))
               aUBLPaymentMeans.addInstructionNote (new InstructionNoteType (aEbiPaymentMethod.getComment ()));
@@ -180,7 +180,7 @@ public class EbInterface50ToInvoiceConverter extends AbstractEbInterface50ToUBLC
                 aUBLPaymentMeans.setInstructionID (new InstructionIDType (aEbiUBT.getPaymentReference ().getValue ()));
               }
 
-              if (aEbiPaymentConditions != null)
+              if (aEbiPaymentConditions != null && aEbiPaymentConditions.getDueDate () != null)
                 aUBLPaymentMeans.setPaymentDueDate (aEbiPaymentConditions.getDueDate ());
               if (StringHelper.isNotEmpty (aEbiPaymentMethod.getComment ()))
                 aUBLPaymentMeans.addInstructionNote (new InstructionNoteType (aEbiPaymentMethod.getComment ()));
@@ -199,7 +199,8 @@ public class EbInterface50ToInvoiceConverter extends AbstractEbInterface50ToUBLC
       // For the due date
       {
         final PaymentTermsType aUBLPaymentTerms = new PaymentTermsType ();
-        aUBLPaymentTerms.setPaymentDueDate (aEbiPaymentConditions.getDueDate ());
+        if (aEbiPaymentConditions.getDueDate () != null)
+          aUBLPaymentTerms.setPaymentDueDate (aEbiPaymentConditions.getDueDate ());
 
         if (aEbiPaymentConditions.getMinimumPayment () != null)
         {
